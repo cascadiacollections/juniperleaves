@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "oxc.oxc-vscode",
     "esbenp.prettier-vscode",
     "streetsidesoftware.code-spell-checker",
     "ms-vscode-remote.remote-containers",

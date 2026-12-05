@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // TypeScript in this repo is the Vite config and the Node scripts. There is
+  // no React, JSX, Vue, Next.js, or test runner, so those plugins stay off.
+  // The node plugin's restriction rules (no-process-env, no-sync,
+  // no-top-level-await) are not part of the categories below; the scripts use
+  // all three on purpose.
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": ["dist/**"],
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  }
+}

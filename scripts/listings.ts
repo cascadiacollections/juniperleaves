@@ -21,6 +21,34 @@ export interface ListingsFile {
   listings: Listing[];
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isListing = (value: unknown): value is Listing =>
+  isRecord(value) &&
+  typeof value.id === 'number' &&
+  typeof value.title === 'string' &&
+  typeof value.url === 'string' &&
+  typeof value.image === 'string' &&
+  typeof value.width === 'number' &&
+  typeof value.height === 'number' &&
+  typeof value.alt === 'string' &&
+  typeof value.price === 'string' &&
+  typeof value.currency === 'string';
+
+// JSON.parse is `any`. Check the file instead of asserting a type onto it.
+export const parseListingsFile = (raw: string): ListingsFile => {
+  const value: unknown = JSON.parse(raw);
+  if (!isRecord(value) || typeof value.updated !== 'string' || !Array.isArray(value.listings)) {
+    throw new Error('src/listings.json does not match the listings file shape');
+  }
+  const listings = value.listings.filter(isListing);
+  if (listings.length !== value.listings.length) {
+    throw new Error('src/listings.json does not match the listings file shape');
+  }
+  return { updated: value.updated, listings };
+};
+
 const escapeHtml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')

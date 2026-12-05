@@ -10,7 +10,7 @@
 // Writes a Markdown summary of the changes to $CHANGES_FILE when set.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Listing, ListingsFile } from './listings.ts';
+import { parseListingsFile, type Listing, type ListingsFile } from './listings.ts';
 
 const SHOP_NAME = 'JuniperLeaves';
 const IMAGE_WIDTH = 570;
@@ -44,6 +44,9 @@ const etsy = async <T>(path: string): Promise<T> => {
   if (!response.ok) {
     throw new Error(`Etsy ${path} -> ${response.status} ${await response.text()}`);
   }
+  // Callers choose T. This script has no runtime schema for the Etsy API, so the
+  // response is asserted at this one boundary instead of at every call site.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return (await response.json()) as T;
 };
 
@@ -66,7 +69,7 @@ const shortTitle = (title: string): string => {
 };
 
 const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
-  const [image] = [...(etsyListing.images ?? [])].sort((a, b) => a.rank - b.rank);
+  const [image] = (etsyListing.images ?? []).toSorted((a, b) => a.rank - b.rank);
   if (!image) {
     throw new Error(`Listing ${etsyListing.listing_id} has no images`);
   }
@@ -123,7 +126,7 @@ const main = async (): Promise<void> => {
     throw new Error('ETSY_API_KEY is not set');
   }
 
-  const file = JSON.parse(readFileSync(LISTINGS_PATH, 'utf8')) as ListingsFile;
+  const file = parseListingsFile(readFileSync(LISTINGS_PATH, 'utf8'));
   const current = await fetchWithImages(file.listings.map((listing) => listing.id));
   const isActive = (listing: EtsyListing | undefined): listing is EtsyListing => listing?.state === 'active';
 

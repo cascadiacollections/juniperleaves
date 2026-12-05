@@ -13,6 +13,16 @@
       }
     },
     {
+      "label": "Lint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "build",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "Check and build",
       "type": "npm",
       "script": "check",
