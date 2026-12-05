@@ -12,6 +12,7 @@
     "build": "vite build",
     "check": "npm run typecheck && npm run build",
     "dev": "vite",
+    "lint": "oxlint",
     "preview": "vite preview",
     "refresh-listings": "node scripts/refresh-listings.ts",
     "typecheck": "tsc --noEmit"
@@ -25,6 +26,8 @@
   "packageManager": "npm@11.17.0",
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

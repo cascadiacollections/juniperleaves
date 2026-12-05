@@ -30,10 +30,11 @@ build renders them into the page, into its JSON-LD, and into the sitemap's
 ## Validation
 
 ```sh
+npm run lint
 npm run check
 ```
 
-This type-checks the TypeScript and creates the production build in `dist/`.
+`lint` runs Oxlint, including type-aware rules. `check` type-checks the TypeScript and creates the production build in `dist/`. CI runs both.
 
 ## Deployment
 

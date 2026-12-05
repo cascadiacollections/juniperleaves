@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
-import { formatUpdated, renderCards, renderJsonLd, renderSitemap, type ListingsFile } from './scripts/listings.ts';
+import {
+  formatUpdated,
+  parseListingsFile,
+  renderCards,
+  renderJsonLd,
+  renderSitemap,
+  type ListingsFile
+} from './scripts/listings.ts';
 
 const SITE_URL = 'https://juniperleaves.com/';
 
@@ -20,7 +27,7 @@ const CONTENT_SECURITY_POLICY = [
 
 const LISTINGS_PATH = fileURLToPath(new URL('./src/listings.json', import.meta.url));
 
-const readListings = (): ListingsFile => JSON.parse(readFileSync(LISTINGS_PATH, 'utf8')) as ListingsFile;
+const readListings = (): ListingsFile => parseListingsFile(readFileSync(LISTINGS_PATH, 'utf8'));
 
 // Renders the featured listings, their JSON-LD, the copyright year, and the
 // sitemap from src/listings.json, and adds the CSP to built pages.
