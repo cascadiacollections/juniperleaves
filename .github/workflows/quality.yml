@@ -88,6 +88,9 @@ jobs:
 
       # Etsy answers automated requests with 403, so a 403 is accepted rather
       # than failing every run; a retired listing still shows up as a 404.
+      # Links to this host are checked against the build. A page added in the
+      # same commit is not on juniperleaves.com until after deploy, so asking
+      # production for it reports a 404.
       - name: Run lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -95,6 +98,7 @@ jobs:
             --cache --max-cache-age 1d
             --no-progress
             --root-dir ${{ github.workspace }}/dist
+            --remap 'https://juniperleaves.com file://${{ github.workspace }}/dist'
             --exclude '^http://localhost'
             --accept 200,206,301,302,403,429
             'dist/index.html' 'dist/privacy.html' 'dist/404.html' 'README.md'
