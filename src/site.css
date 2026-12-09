@@ -440,6 +440,51 @@ footer p:last-child {
   text-align: right;
 }
 
+footer a:not(.wordmark) {
+  text-underline-offset: 0.2em;
+}
+
+.legal {
+  padding: 0.5rem clamp(1.25rem, 4vw, 4.5rem) clamp(3rem, 8vw, 6rem);
+}
+
+.legal h1 {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+}
+
+.legal h2 {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 2.25rem 0 0.6rem;
+}
+
+.legal p,
+.legal li {
+  line-height: 1.7;
+  max-width: 40rem;
+}
+
+.legal ul {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.legal li {
+  margin: 0.35rem 0;
+}
+
+.legal a {
+  text-underline-offset: 0.15em;
+}
+
+.legal code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
 @media (max-width: 820px) {
   .hero {
     grid-template-columns: 1fr;

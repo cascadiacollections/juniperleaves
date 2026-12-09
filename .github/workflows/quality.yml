@@ -97,5 +97,5 @@ jobs:
             --root-dir ${{ github.workspace }}/dist
             --exclude '^http://localhost'
             --accept 200,206,301,302,403,429
-            'dist/index.html' 'dist/404.html' 'README.md'
+            'dist/index.html' 'dist/privacy.html' 'dist/404.html' 'README.md'
           fail: true

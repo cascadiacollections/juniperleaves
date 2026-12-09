@@ -49,7 +49,9 @@ jobs:
       - name: Verify deployable artifacts
         run: |
           test -f dist/index.html
+          test -f dist/privacy.html
           test -f dist/404.html
+          test -f dist/gtag.js
           test -f dist/CNAME
           test -f dist/robots.txt
           test -f dist/sitemap.xml
@@ -63,9 +65,24 @@ jobs:
           grep -q '^juniperleaves.com$' dist/CNAME
           grep -q 'https://juniperleaves.com/' dist/sitemap.xml
           grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/index.html
+          grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/privacy.html
+          grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/404.html
+          grep -q 'src="/gtag.js"' dist/index.html
+          grep -q 'src="/gtag.js"' dist/privacy.html
+          grep -q 'src="/gtag.js"' dist/404.html
+          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/index.html
+          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/privacy.html
+          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/404.html
+          grep -q 'G-HJHJE98STM' dist/gtag.js
+          grep -q 'href="/privacy.html"' dist/index.html
+          grep -q 'https://www.googletagmanager.com' dist/index.html
+          grep -q 'https://www.googletagmanager.com' dist/404.html
           grep -q 'Content-Security-Policy' dist/index.html
+          grep -q 'Content-Security-Policy' dist/privacy.html
           grep -q 'class="product-card"' dist/index.html
+          grep -q 'https://juniperleaves.com/privacy.html' dist/sitemap.xml
           ! grep -qE '<!-- (csp|listings:[a-z]+) -->|%[A-Z_]+%' dist/index.html
+          ! grep -qE '<!-- (csp|listings:[a-z]+) -->|%[A-Z_]+%' dist/privacy.html
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self'; connect-src https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net; connect-src https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <meta name="color-scheme" content="light dark">
@@ -57,6 +57,8 @@
         text-transform: uppercase;
       }
     </style>
+    <script defer src="/gtag.js"></script>
+    <script defer src="https://www.googletagmanager.com/gtag/js?id=G-HJHJE98STM"></script>
     <script
       defer
       src="https://static.cloudflareinsights.com/beacon.min.js"
@@ -69,6 +71,8 @@
       <h1>This trail ends here.</h1>
       <p>The page may have moved, but Juniper Leaves is still close by.</p>
       <a href="/">Return home</a>
+      <br>
+      <a href="/privacy.html">Privacy</a>
     </main>
   </body>
 </html>
