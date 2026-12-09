@@ -14,12 +14,17 @@ const SITE_URL = 'https://juniperleaves.com/';
 
 // GitHub Pages can't send response headers, so the policy ships as a meta tag.
 // Only in the build: the dev server injects inline styles for hot reload.
+// GA4 hosts gtag.js calls: the loader, regional collect endpoints,
+// www.google.com for the tag's geo lookup, and stats.g.doubleclick.net, which
+// receives a copy of the page view for this measurement ID. public/404.html
+// repeats the list because that page is not built. The tag config is /gtag.js,
+// so script-src does not allow 'unsafe-inline'.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://static.cloudflareinsights.com",
+  "script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com",
   "style-src 'self'",
-  "img-src 'self' https://i.etsystatic.com data:",
-  "connect-src 'self' https://cloudflareinsights.com",
+  "img-src 'self' https://i.etsystatic.com data: https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net",
+  "connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'"
@@ -69,7 +74,13 @@ export default defineConfig({
   plugins: [listingsPlugin()],
   build: {
     outDir: '../dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./src/index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('./src/privacy.html', import.meta.url))
+      }
+    }
   },
   server: {
     host: '0.0.0.0',
