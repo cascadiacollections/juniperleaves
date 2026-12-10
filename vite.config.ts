@@ -52,8 +52,10 @@ const listingsPlugin = (): Plugin => ({
 
     return html
       .replace('<!-- csp -->', csp)
-      .replace('<!-- listings:cards -->', renderCards(listings))
-      .replace('<!-- listings:jsonld -->', renderJsonLd(listings))
+      // Function replacements: a string replacement would expand $&, $' and
+      // the like if they appeared in a listing title or alt text.
+      .replace('<!-- listings:cards -->', () => renderCards(listings))
+      .replace('<!-- listings:jsonld -->', () => renderJsonLd(listings))
       .replaceAll('%LISTINGS_UPDATED%', formatUpdated(updated))
       .replaceAll('%BUILD_YEAR%', new Date().getUTCFullYear().toString());
   },

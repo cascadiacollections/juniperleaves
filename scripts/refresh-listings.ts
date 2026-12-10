@@ -50,11 +50,16 @@ const etsy = async <T>(path: string): Promise<T> => {
   return (await response.json()) as T;
 };
 
+// A numeric entity that names no character (above U+10FFFF, or a lone
+// surrogate) is left as written instead of throwing a RangeError.
+const fromCodePoint = (entity: string, code: number): string =>
+  code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? entity : String.fromCodePoint(code);
+
 // Etsy returns titles HTML-encoded ("Mom &amp; Me").
 const decodeEntities = (value: string): string =>
   value
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (entity, code: string) => fromCodePoint(entity, Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (entity, code: string) => fromCodePoint(entity, Number.parseInt(code, 16)))
     .replaceAll('&quot;', '"')
     .replaceAll('&apos;', "'")
     .replaceAll('&lt;', '<')
