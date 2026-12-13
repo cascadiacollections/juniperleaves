@@ -82,6 +82,7 @@ jobs:
           grep -q 'Content-Security-Policy' dist/index.html
           grep -q 'Content-Security-Policy' dist/privacy.html
           grep -q 'class="product-card"' dist/index.html
-          grep -q 'https://juniperleaves.com/privacy.html' dist/sitemap.xml
+          grep -q '<loc>https://juniperleaves.com/privacy</loc>' dist/sitemap.xml
+          ! grep -q 'privacy.html' dist/sitemap.xml
           ! grep -qE '<!-- (csp|listings:[a-z]+) -->|%[A-Z_]+%' dist/index.html
           ! grep -qE '<!-- (csp|listings:[a-z]+) -->|%[A-Z_]+%' dist/privacy.html
