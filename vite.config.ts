@@ -17,8 +17,8 @@ const SITE_URL = 'https://juniperleaves.com/';
 // GA4 hosts gtag.js calls: the loader, regional collect endpoints,
 // www.google.com for the tag's geo lookup, and stats.g.doubleclick.net, which
 // receives a copy of the page view for this measurement ID. public/404.html
-// repeats the list because that page is not built. The tag config is /gtag.js,
-// so script-src does not allow 'unsafe-inline'.
+// repeats the list because that page is not built. /gtag.js inserts the loader
+// only on the production hosts. script-src does not allow 'unsafe-inline'.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com",
