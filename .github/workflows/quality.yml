@@ -91,6 +91,8 @@ jobs:
       # Links to this host are checked against the build. A page added in the
       # same commit is not on juniperleaves.com until after deploy, so asking
       # production for it reports a 404.
+      # The privacy canonical is /privacy, and the built file is privacy.html.
+      # The first remap is the more specific one: lychee keeps the first match.
       - name: Run lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -98,6 +100,7 @@ jobs:
             --cache --max-cache-age 1d
             --no-progress
             --root-dir ${{ github.workspace }}/dist
+            --remap 'https://juniperleaves\.com/privacy$ file://${{ github.workspace }}/dist/privacy.html'
             --remap 'https://juniperleaves.com file://${{ github.workspace }}/dist'
             --exclude '^http://localhost'
             --accept 200,206,301,302,403,429
