@@ -6,7 +6,7 @@ The Juniper Leaves storefront at [juniperleaves.com](https://juniperleaves.com/)
 
 ## Requirements
 
-- Node.js 24
+- Node.js 26
 - npm 11 or newer
 
 The repository includes `.nvmrc` for Node version managers and a dev container with the same runtime.
@@ -38,6 +38,6 @@ npm run check
 
 ## Deployment
 
-Cloudflare Pages project `juniperleaves` deploys every push to `main`. It runs `npm ci && npm run build` on Node 24 and publishes `dist`. `juniperleaves.com` and `www.juniperleaves.com` point at `juniperleaves.pages.dev`.
+Cloudflare Pages project `juniperleaves` deploys every push to `main`. It runs `npm ci && npm run build` on Node 26 and publishes `dist`. `juniperleaves.com` and `www.juniperleaves.com` point at `juniperleaves.pages.dev`.
 
 `.github/workflows/main.yml` lints, type-checks, and builds the same output on pull requests and on `main`. Files in `public/` are copied to the site root.
