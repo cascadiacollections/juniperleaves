@@ -7,4 +7,4 @@ Site: https://juniperleaves.com/
 
 Standards: HTML5, CSS3
 Components: Vite
-Hosted on: GitHub Pages
+Hosted on: Cloudflare Pages

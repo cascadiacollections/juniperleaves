@@ -12,7 +12,8 @@ import {
 
 const SITE_URL = 'https://juniperleaves.com/';
 
-// GitHub Pages can't send response headers, so the policy ships as a meta tag.
+// Ships as a meta tag. Cloudflare Pages can send response headers from
+// public/_headers; moving the policy there is a separate change.
 // Only in the build: the dev server injects inline styles for hot reload.
 // GA4 hosts gtag.js calls: the loader, regional collect endpoints,
 // www.google.com for the tag's geo lookup, and stats.g.doubleclick.net, which

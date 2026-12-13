@@ -3,7 +3,7 @@
 ## Project at a glance
 
 - **What:** marketing page for Juniper Leaves, an Etsy shop. Every purchase happens on Etsy; this site only points there.
-- **Production:** <https://juniperleaves.com>, served from GitHub Pages behind Cloudflare. Deploys on every push to `main`.
+- **Production:** <https://juniperleaves.com> on Cloudflare Pages (project `juniperleaves`, `juniperleaves.pages.dev`). Every push to `main` builds with `npm ci && npm run build` on Node 24 and publishes `dist`.
 - **Stack:** static HTML built by Vite. The only client-side JavaScript is the Cloudflare Web Analytics beacon and the Google Analytics 4 tag (`public/gtag.js`).
 - **Toolchain:** Node 24 (`.nvmrc`), npm, TypeScript (only `vite.config.ts` and `scripts/` use it).
 
@@ -19,8 +19,8 @@
 | `scripts/refresh-listings.ts` | Updates `listings.json` from the Etsy Open API v3 |
 | `vite.config.ts` | Build config and the plugin that fills in the placeholders and the CSP |
 | `.oxlintrc.json` | Oxlint config. Correctness, suspicious, and perf, with type-aware rules |
-| `public/` | Copied unchanged to the site root: `CNAME`, `404.html`, `gtag.js`, icons, manifest, `robots.txt`, OG image |
-| `.github/workflows/main.yml` | Lint, type-check, build, check the files that must ship, deploy to Pages |
+| `public/` | Copied unchanged to the site root: `404.html`, `gtag.js`, icons, manifest, `robots.txt`, OG image |
+| `.github/workflows/main.yml` | Lint, type-check, build, and check the files that must ship |
 | `.github/workflows/quality.yml` | Lighthouse CI on PRs and main; lychee link check on PRs, main, and weekly |
 | `.github/workflows/refresh-listings.yml` | Etsy refresh, manual only (Etsy declined the API app): pushes a branch and opens an issue linking to the PR (needs the `ETSY_API_KEY` secret) |
 
