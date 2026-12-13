@@ -70,10 +70,14 @@ jobs:
           grep -q 'src="/gtag.js"' dist/index.html
           grep -q 'src="/gtag.js"' dist/privacy.html
           grep -q 'src="/gtag.js"' dist/404.html
-          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/index.html
-          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/privacy.html
-          grep -q 'googletagmanager.com/gtag/js?id=G-HJHJE98STM' dist/404.html
+          grep -q 'googletagmanager.com/gtag/js?id=' dist/gtag.js
           grep -q 'G-HJHJE98STM' dist/gtag.js
+          grep -q "location.hostname === 'juniperleaves.com'" dist/gtag.js
+          grep -q "location.hostname === 'www.juniperleaves.com'" dist/gtag.js
+          grep -q 'if (production) {' dist/gtag.js
+          ! grep -q 'googletagmanager.com/gtag/js' dist/index.html
+          ! grep -q 'googletagmanager.com/gtag/js' dist/privacy.html
+          ! grep -q 'googletagmanager.com/gtag/js' dist/404.html
           grep -q 'href="/privacy.html"' dist/index.html
           grep -q 'https://www.googletagmanager.com' dist/index.html
           grep -q 'https://www.googletagmanager.com' dist/404.html
