@@ -38,4 +38,6 @@ npm run check
 
 ## Deployment
 
-Pushes to `main` are checked, built, and deployed to GitHub Pages by `.github/workflows/main.yml`. Static files in `public/` are copied to the deployment root, including the `CNAME` file for `juniperleaves.com`.
+Cloudflare Pages project `juniperleaves` deploys every push to `main`. It runs `npm ci && npm run build` on Node 24 and publishes `dist`. `juniperleaves.com` and `www.juniperleaves.com` point at `juniperleaves.pages.dev`.
+
+`.github/workflows/main.yml` lints, type-checks, and builds the same output on pull requests and on `main`. Files in `public/` are copied to the site root.
