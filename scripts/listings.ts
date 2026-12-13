@@ -123,6 +123,8 @@ export const renderJsonLd = (listings: Listing[]): string =>
     // JSON inside <script> must not be able to close the element.
     .replaceAll('<', '\\u003c');
 
+// /privacy.html answers 308 with Location: /privacy, and /privacy returns 200.
+// A sitemap location has to be that final URL.
 export const renderSitemap = (siteUrl: string, lastmod: string): string => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -132,7 +134,7 @@ export const renderSitemap = (siteUrl: string, lastmod: string): string => `<?xm
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>${siteUrl}privacy.html</loc>
+    <loc>${siteUrl}privacy</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
