@@ -3,9 +3,9 @@
 ## Project at a glance
 
 - **What:** marketing page for Juniper Leaves, an Etsy shop. Every purchase happens on Etsy; this site only points there.
-- **Production:** <https://juniperleaves.com> on Cloudflare Pages (project `juniperleaves`, `juniperleaves.pages.dev`). Every push to `main` builds with `npm ci && npm run build` on Node 24 and publishes `dist`.
+- **Production:** <https://juniperleaves.com> on Cloudflare Pages (project `juniperleaves`, `juniperleaves.pages.dev`). Every push to `main` builds with `npm ci && npm run build` on Node 26 and publishes `dist`.
 - **Stack:** static HTML built by Vite. The only client-side JavaScript is the Cloudflare Web Analytics beacon and the Google Analytics 4 tag (`public/gtag.js`).
-- **Toolchain:** Node 24 (`.nvmrc`), npm, TypeScript (only `vite.config.ts` and `scripts/` use it).
+- **Toolchain:** Node 26 (`.nvmrc`), npm, TypeScript (only `vite.config.ts` and `scripts/` use it).
 
 ## What lives where
 
