@@ -8,10 +8,7 @@
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash"
       },
-      "extensions": [
-        "esbenp.prettier-vscode",
-        "streetsidesoftware.code-spell-checker"
-      ]
+      "extensions": ["oxc.oxc-vscode", "streetsidesoftware.code-spell-checker"]
     }
   },
   "forwardPorts": [5173],

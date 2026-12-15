@@ -3,32 +3,35 @@
   "version": "1.0.0",
   "private": true,
   "description": "Juniper Leaves storefront",
-  "type": "module",
+  "license": "MIT",
+  "author": "Kevin T. Coughlin <kevin@cascadiacollections.com>",
   "repository": {
     "type": "git",
     "url": "https://github.com/cascadiacollections/juniperleaves.git"
   },
+  "type": "module",
   "scripts": {
     "build": "vite build",
     "check": "npm run typecheck && npm run build",
     "dev": "vite",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "lint": "oxlint",
     "preview": "vite preview",
     "refresh-listings": "node scripts/refresh-listings.ts",
     "typecheck": "tsc --noEmit"
   },
-  "author": "Kevin T. Coughlin <kevin@cascadiacollections.com>",
-  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "7.1.1-rc",
+    "vite": "^8.4.1"
+  },
   "engines": {
     "node": ">=26.0.0",
     "npm": ">=11.0.0"
   },
-  "packageManager": "npm@11.17.0",
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "7.1.1-rc",
-    "vite": "^8.4.1"
-  }
+  "packageManager": "npm@11.17.0"
 }

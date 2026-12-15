@@ -12,9 +12,7 @@ const queueHit = function gtag() {
   window.dataLayer.push(arguments);
 };
 
-const production =
-  location.hostname === 'juniperleaves.com' ||
-  location.hostname === 'www.juniperleaves.com';
+const production = location.hostname === 'juniperleaves.com' || location.hostname === 'www.juniperleaves.com';
 
 if (production) {
   window.dataLayer = window.dataLayer || [];

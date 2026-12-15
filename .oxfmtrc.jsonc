@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // The repo does not use trailing commas. TypeScript also uses single quotes.
+  // CSS, YAML, and Markdown keep Oxfmt's double quotes. .editorconfig sets
+  // the print width to 120 for JS and TS.
+  "trailingComma": "none",
+  "overrides": [
+    {
+      "files": ["*.js", "*.ts"],
+      "options": {
+        "singleQuote": true
+      }
+    }
+  ]
+}

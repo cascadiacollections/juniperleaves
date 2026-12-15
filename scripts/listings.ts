@@ -50,11 +50,7 @@ export const parseListingsFile = (raw: string): ListingsFile => {
 };
 
 const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const formatPrice = ({ price, currency }: Listing): string =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(Number(price));

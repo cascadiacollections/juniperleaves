@@ -51,14 +51,16 @@ const listingsPlugin = (): Plugin => ({
     const { updated, listings } = readListings();
     const csp = ctx.server ? '' : `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`;
 
-    return html
-      .replace('<!-- csp -->', csp)
-      // Function replacements: a string replacement would expand $&, $' and
-      // the like if they appeared in a listing title or alt text.
-      .replace('<!-- listings:cards -->', () => renderCards(listings))
-      .replace('<!-- listings:jsonld -->', () => renderJsonLd(listings))
-      .replaceAll('%LISTINGS_UPDATED%', formatUpdated(updated))
-      .replaceAll('%BUILD_YEAR%', new Date().getUTCFullYear().toString());
+    return (
+      html
+        .replace('<!-- csp -->', csp)
+        // Function replacements: a string replacement would expand $&, $' and
+        // the like if they appeared in a listing title or alt text.
+        .replace('<!-- listings:cards -->', () => renderCards(listings))
+        .replace('<!-- listings:jsonld -->', () => renderJsonLd(listings))
+        .replaceAll('%LISTINGS_UPDATED%', formatUpdated(updated))
+        .replaceAll('%BUILD_YEAR%', new Date().getUTCFullYear().toString())
+    );
   },
   generateBundle() {
     // The listings are the page's only regularly changing content, so their
