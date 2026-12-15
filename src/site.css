@@ -172,7 +172,9 @@ h1 {
   padding: 1.1rem 1.4rem;
   text-decoration: none;
   text-transform: uppercase;
-  transition: background 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .button:hover,
@@ -343,7 +345,9 @@ h1 {
   position: absolute;
   text-transform: uppercase;
   transform: translateY(0.5rem);
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .product-card a:hover .product-image img,

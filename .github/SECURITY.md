@@ -17,6 +17,7 @@ We take the security of Juniper Leaves seriously. If you discover a security vul
 **DO NOT** open a public issue for security vulnerabilities.
 
 Instead, please report security vulnerabilities to:
+
 - **Email**: kevin@cascadiacollections.com
 - **Subject**: [SECURITY] Vulnerability Report for Juniper Leaves
 
@@ -40,6 +41,7 @@ Please include the following information in your report:
 ### 🎯 Scope
 
 This security policy applies to:
+
 - The main Juniper Leaves website and application
 - Build and deployment processes
 - Dependencies with known vulnerabilities
@@ -47,6 +49,7 @@ This security policy applies to:
 ### 🚫 Out of Scope
 
 The following are generally out of scope:
+
 - Issues in third-party services we don't control
 - Social engineering attacks
 - Physical security issues

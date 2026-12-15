@@ -7,7 +7,7 @@
   ],
   "extensions": {
     "recommendations": [
-      "esbenp.prettier-vscode",
+      "oxc.oxc-vscode",
       "streetsidesoftware.code-spell-checker",
       "ms-vscode-remote.remote-containers",
       "github.copilot",

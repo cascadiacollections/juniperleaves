@@ -31,10 +31,11 @@ build renders them into the page, into its JSON-LD, and into the sitemap's
 
 ```sh
 npm run lint
+npm run format:check
 npm run check
 ```
 
-`lint` runs Oxlint, including type-aware rules. `check` type-checks the TypeScript and creates the production build in `dist/`. CI runs both.
+`lint` runs Oxlint, including type-aware rules. `format:check` runs Oxfmt. `check` type-checks the TypeScript and creates the production build in `dist/`. CI runs all three.
 
 ## Deployment
 

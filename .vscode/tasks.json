@@ -23,6 +23,16 @@
       }
     },
     {
+      "label": "Check formatting",
+      "type": "npm",
+      "script": "format:check",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "build",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "Check and build",
       "type": "npm",
       "script": "check",

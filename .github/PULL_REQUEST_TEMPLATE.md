@@ -31,9 +31,10 @@ Please describe the tests that you ran to verify your changes:
 - [ ] Mobile responsiveness testing (if applicable)
 
 **Test Configuration:**
-- Node.js version: 
-- Browser(s): 
-- Operating System: 
+
+- Node.js version:
+- Browser(s):
+- Operating System:
 
 ## 📸 Screenshots (if applicable)
 

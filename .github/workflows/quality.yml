@@ -8,7 +8,7 @@ on:
   schedule:
     # Weekly link-rot check (Mondays 16:00 UTC, 09:00 Pacific). Most links
     # point at Etsy listings, which disappear when a product is retired.
-    - cron: '0 16 * * 1'
+    - cron: "0 16 * * 1"
   workflow_dispatch:
 
 permissions:
