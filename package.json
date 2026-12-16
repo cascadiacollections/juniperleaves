@@ -19,6 +19,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "refresh-listings": "node scripts/refresh-listings.ts",
+    "test": "node --test 'scripts/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

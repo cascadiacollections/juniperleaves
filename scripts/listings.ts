@@ -36,6 +36,44 @@ const isListing = (value: unknown): value is Listing =>
   typeof value.price === 'string' &&
   typeof value.currency === 'string';
 
+const isHttpsUrl = (value: string): boolean => URL.canParse(value) && new URL(value).protocol === 'https:';
+
+const isPositiveInteger = (value: number): boolean => Number.isInteger(value) && value > 0;
+
+const isIsoDate = (value: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+
+// Values the build would otherwise publish as "From $NaN", a dead or
+// script link, or a blank card. Throwing fails the build, and Cloudflare
+// Pages keeps serving the last good deploy.
+const checkListing = (listing: Listing): void => {
+  const where = `src/listings.json listing ${listing.id}`;
+  if (!isPositiveInteger(listing.id)) {
+    throw new Error(`${where}: id must be a positive integer`);
+  }
+  if (listing.title.trim() === '' || listing.alt.trim() === '') {
+    throw new Error(`${where}: title and alt must not be blank`);
+  }
+  // The card appends ?ref=…, so the link can't carry a query or fragment.
+  if (!isHttpsUrl(listing.url) || listing.url.includes('?') || listing.url.includes('#')) {
+    throw new Error(`${where}: url must be an https URL without a query or fragment`);
+  }
+  if (!isHttpsUrl(listing.image)) {
+    throw new Error(`${where}: image must be an https URL`);
+  }
+  if (!isPositiveInteger(listing.width) || !isPositiveInteger(listing.height)) {
+    throw new Error(`${where}: image size must be positive integers`);
+  }
+  if (!/^\d+(\.\d{1,2})?$/.test(listing.price)) {
+    throw new Error(`${where}: price must be a decimal string like "19.50"`);
+  }
+  if (!/^[A-Z]{3}$/.test(listing.currency)) {
+    throw new Error(`${where}: currency must be an ISO 4217 code like "USD"`);
+  }
+};
+
 // JSON.parse is `any`. Check the file instead of asserting a type onto it.
 export const parseListingsFile = (raw: string): ListingsFile => {
   const value: unknown = JSON.parse(raw);
@@ -45,6 +83,21 @@ export const parseListingsFile = (raw: string): ListingsFile => {
   const listings = value.listings.filter(isListing);
   if (listings.length !== value.listings.length) {
     throw new Error('src/listings.json does not match the listings file shape');
+  }
+  if (!isIsoDate(value.updated)) {
+    throw new Error('src/listings.json: updated must be a YYYY-MM-DD date');
+  }
+  // An empty list would publish a shop with no products.
+  if (listings.length === 0) {
+    throw new Error('src/listings.json has no listings');
+  }
+  const seen = new Set<number>();
+  for (const listing of listings) {
+    checkListing(listing);
+    if (seen.has(listing.id)) {
+      throw new Error(`src/listings.json has a duplicate listing ${listing.id}`);
+    }
+    seen.add(listing.id);
   }
   return { updated: value.updated, listings };
 };

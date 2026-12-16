@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // TypeScript in this repo is the Vite config and the Node scripts. There is
-  // no React, JSX, Vue, Next.js, or test runner, so those plugins stay off.
+  // no React, JSX, Vue, or Next.js, and the tests use node:test, so the
+  // framework and test-runner plugins stay off.
   // The node plugin's restriction rules (no-process-env, no-sync,
   // no-top-level-await) are not part of the categories below; the scripts use
   // all three on purpose.
@@ -15,6 +16,16 @@
     "node": true
   },
   "ignorePatterns": ["dist/**"],
+  "overrides": [
+    {
+      // node:test's describe() and it() return promises that the runner
+      // itself awaits; awaiting them in the file changes nothing.
+      "files": ["scripts/**/*.test.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ],
   "options": {
     "typeAware": true,
     "reportUnusedDisableDirectives": "error"
