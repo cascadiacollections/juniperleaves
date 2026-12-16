@@ -99,8 +99,16 @@ describe('parseListingsFile', () => {
     ]) {
       assert.throws(() => parseListingsFile(file([listing({ price })])), /price/, JSON.stringify(price));
     }
-    for (const price of ['0', '5', '5.0', '5.00', '15.50', '1234.99']) {
+    for (const price of ['0.01', '5', '5.0', '5.00', '15.50', '1234.99']) {
       assert.doesNotThrow(() => parseListingsFile(file([listing({ price })])), JSON.stringify(price));
+    }
+  });
+
+  // Etsy has no free listings, so a zero price is a data error. It would show
+  // "From $0.00" on the card and tell search engines the product is free.
+  it('rejects a zero price', () => {
+    for (const price of ['0', '0.0', '0.00', '00.00']) {
+      assert.throws(() => parseListingsFile(file([listing({ price })])), /price must be greater than zero/, price);
     }
   });
 
