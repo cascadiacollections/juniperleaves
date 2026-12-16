@@ -67,6 +67,9 @@ jobs:
           test -f dist/icon-maskable-512.png
           test -f dist/apple-touch-icon.png
           test -f dist/og-image.png
+          test -f dist/_headers
+          grep -qx '/assets/\*' dist/_headers
+          grep -qx '  Cache-Control: public, max-age=31536000, immutable' dist/_headers
           grep -q 'https://juniperleaves.com/' dist/sitemap.xml
           grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/index.html
           grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/privacy.html
