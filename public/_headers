@@ -1,0 +1,9 @@
+# Cloudflare Pages response headers. Not served as a file.
+#
+# Vite puts a content hash in every file name under /assets/, so a changed
+# file always gets a new URL. Browsers can keep these for a year without
+# asking again. Everything else, HTML included, keeps the Pages default
+# (max-age=0, must-revalidate) so a deploy shows up on the next visit.
+# Keep rules from overlapping: Pages joins repeated headers with commas.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

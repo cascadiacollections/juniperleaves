@@ -21,7 +21,7 @@
 | `vite.config.ts`                         | Build config and the plugin that fills in the placeholders and the CSP                                                                        |
 | `.oxlintrc.json`                         | Oxlint config. Correctness, suspicious, and perf, with type-aware rules                                                                       |
 | `.oxfmtrc.jsonc`                         | Oxfmt config. Single quotes and no trailing commas, matching the TypeScript                                                                   |
-| `public/`                                | Copied unchanged to the site root: `404.html`, `gtag.js`, icons, manifest, `robots.txt`, OG image                                             |
+| `public/`                                | Copied unchanged to the site root: `404.html`, `gtag.js`, icons, manifest, `robots.txt`, OG image, `_headers` (Pages cache rules)             |
 | `.github/workflows/main.yml`             | Lint, format check, tests, type-check, build, and check the files that must ship                                                              |
 | `.github/workflows/quality.yml`          | Lighthouse CI on PRs and main; lychee link check on PRs, main, and weekly                                                                     |
 | `.github/workflows/refresh-listings.yml` | Etsy refresh, manual only (Etsy declined the API app): pushes a branch and opens an issue linking to the PR (needs the `ETSY_API_KEY` secret) |
