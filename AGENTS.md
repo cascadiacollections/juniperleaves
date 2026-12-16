@@ -17,11 +17,12 @@
 | `src/listings.json`                      | The four featured Etsy listings. This is the only data the page renders                                                                       |
 | `scripts/listings.ts`                    | Turns `listings.json` into product cards, JSON-LD, and the sitemap                                                                            |
 | `scripts/refresh-listings.ts`            | Updates `listings.json` from the Etsy Open API v3                                                                                             |
+| `scripts/*.test.ts`, `scripts/fuzz.ts`   | Unit tests and seeded fuzz loops for the listing parser, renderer, and refresh helpers                                                        |
 | `vite.config.ts`                         | Build config and the plugin that fills in the placeholders and the CSP                                                                        |
 | `.oxlintrc.json`                         | Oxlint config. Correctness, suspicious, and perf, with type-aware rules                                                                       |
 | `.oxfmtrc.jsonc`                         | Oxfmt config. Single quotes and no trailing commas, matching the TypeScript                                                                   |
 | `public/`                                | Copied unchanged to the site root: `404.html`, `gtag.js`, icons, manifest, `robots.txt`, OG image                                             |
-| `.github/workflows/main.yml`             | Lint, format check, type-check, build, and check the files that must ship                                                                     |
+| `.github/workflows/main.yml`             | Lint, format check, tests, type-check, build, and check the files that must ship                                                              |
 | `.github/workflows/quality.yml`          | Lighthouse CI on PRs and main; lychee link check on PRs, main, and weekly                                                                     |
 | `.github/workflows/refresh-listings.yml` | Etsy refresh, manual only (Etsy declined the API app): pushes a branch and opens an issue linking to the PR (needs the `ETSY_API_KEY` secret) |
 
@@ -32,6 +33,7 @@ npm ci
 npm run dev               # http://localhost:5173
 npm run lint              # oxlint, including type-aware rules
 npm run format:check      # oxfmt --check
+npm test                  # node:test unit tests and seeded fuzz loops for scripts/ (FUZZ_SEED, FUZZ_RUNS)
 npm run check             # tsc + production build into dist/ (CI runs lint, format, and this)
 npm run preview           # serve dist/ on :4173
 ETSY_API_KEY=keystring:secret npm run refresh-listings
@@ -50,7 +52,7 @@ ETSY_API_KEY=keystring:secret npm run refresh-listings
 
 - Lighthouse, desktop, 3 runs: performance ≥ 0.9, accessibility ≥ 0.95, best practices ≥ 0.9, SEO ≥ 0.95. The SEO bar is skipped for `404.html`, which is `noindex` on purpose.
 - lychee: no broken links in the built pages or the README. Etsy answers automated requests with 403, so a 403 counts as OK.
-- `tsc` passes, `npm run lint` passes, `npm run format:check` passes, and the build leaves no template placeholders in `dist/index.html`.
+- `tsc` passes, `npm run lint` passes, `npm run format:check` passes, `npm test` passes, and the build leaves no template placeholders in `dist/index.html`.
 
 ## Conventions
 

@@ -18,14 +18,14 @@ const LISTINGS_PATH = new URL('../src/listings.json', import.meta.url);
 const API_BASE = process.env.ETSY_API_BASE ?? 'https://openapi.etsy.com/v3/application';
 const API_KEY = process.env.ETSY_API_KEY;
 
-interface EtsyImage {
+export interface EtsyImage {
   rank: number;
   url_570xN: string;
   full_width: number | null;
   full_height: number | null;
 }
 
-interface EtsyListing {
+export interface EtsyListing {
   listing_id: number;
   state: string;
   title: string;
@@ -55,25 +55,32 @@ const etsy = async <T>(path: string): Promise<T> => {
 const fromCodePoint = (entity: string, code: number): string =>
   code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? entity : String.fromCodePoint(code);
 
-// Etsy returns titles HTML-encoded ("Mom &amp; Me").
-const decodeEntities = (value: string): string =>
-  value
-    .replace(/&#(\d+);/g, (entity, code: string) => fromCodePoint(entity, Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (entity, code: string) => fromCodePoint(entity, Number.parseInt(code, 16)))
-    .replaceAll('&quot;', '"')
-    .replaceAll('&apos;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
+const NAMED_ENTITIES: Record<string, string> = { quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
+
+// Etsy returns titles HTML-encoded ("Mom &amp; Me"). One pass, so the text an
+// entity produces is never decoded again: "&#38;lt;" is "&lt;", not "<".
+export const decodeEntities = (value: string): string =>
+  value.replace(
+    /&(?:#(\d+)|#x([0-9a-f]+)|(quot|apos|lt|gt|amp));/gi,
+    (entity, decimal?: string, hex?: string, name?: string) => {
+      if (decimal !== undefined) {
+        return fromCodePoint(entity, Number(decimal));
+      }
+      if (hex !== undefined) {
+        return fromCodePoint(entity, Number.parseInt(hex, 16));
+      }
+      return NAMED_ENTITIES[name ?? ''] ?? entity;
+    }
+  );
 
 // Etsy titles are long keyword strings ("PSL Bandana | Fall Dog Bandana, ...");
 // the card shows the part before the first separator.
-const shortTitle = (title: string): string => {
+export const shortTitle = (title: string): string => {
   const [first = title] = decodeEntities(title).split(/\s+[|–—-]\s+|,\s+/);
   return first.trim();
 };
 
-const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
+export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
   const [image] = (etsyListing.images ?? []).toSorted((a, b) => a.rank - b.rank);
   if (!image) {
     throw new Error(`Listing ${etsyListing.listing_id} has no images`);
@@ -183,4 +190,7 @@ const main = async (): Promise<void> => {
   }
 };
 
-await main();
+// The tests import the helpers above without running the refresh.
+if (import.meta.main) {
+  await main();
+}
