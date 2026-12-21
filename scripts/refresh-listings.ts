@@ -55,7 +55,17 @@ const etsy = async <T>(path: string): Promise<T> => {
 const fromCodePoint = (entity: string, code: number): string =>
   code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? entity : String.fromCodePoint(code);
 
-const NAMED_ENTITIES: Record<string, string> = { quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
+const NAMED_ENTITIES: Record<string, string> = {
+  quot: '"',
+  QUOT: '"',
+  apos: "'",
+  lt: '<',
+  LT: '<',
+  gt: '>',
+  GT: '>',
+  amp: '&',
+  AMP: '&'
+};
 
 // Etsy returns titles HTML-encoded ("Mom &amp; Me"). One pass, so the text an
 // entity produces is never decoded again: "&#38;lt;" is "&lt;", not "<".
