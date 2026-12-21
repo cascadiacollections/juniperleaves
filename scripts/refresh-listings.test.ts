@@ -37,6 +37,7 @@ describe('decodeEntities', () => {
   it('decodes named, decimal, and hex entities', () => {
     assert.equal(decodeEntities('Mom &amp; Me'), 'Mom & Me');
     assert.equal(decodeEntities('&lt;b&gt; &quot;x&quot; &apos;y&apos;'), '<b> "x" \'y\'');
+    assert.equal(decodeEntities('Mom &AMP; Me &LT;&QUOT;x&QUOT;&GT;'), 'Mom & Me <"x">');
     assert.equal(decodeEntities('&#39;&#x27;&#X27;&#127794;'), "'''🌲");
   });
 
