@@ -79,6 +79,13 @@ describe('shortTitle', () => {
     assert.equal(shortTitle('Mom &amp; Me Bandanas – Matching Set'), 'Mom & Me Bandanas');
     assert.equal(shortTitle('Hand-made Bow'), 'Hand-made Bow');
   });
+
+  it('skips leading separators instead of returning an empty title', () => {
+    assert.equal(shortTitle(', Fall Dog Bandana'), 'Fall Dog Bandana');
+    assert.equal(shortTitle(' | Fall Dog Bandana | Pet Scarf'), 'Fall Dog Bandana');
+    assert.equal(shortTitle(' - Sunrise Key Fob'), 'Sunrise Key Fob');
+    assert.equal(shortTitle(' - '), '-');
+  });
 });
 
 describe('toListing', () => {
@@ -139,5 +146,27 @@ describe('toListing', () => {
     assert.throws(() => toListing(etsyListing({ images: [] })), /no images/);
     const { images: _, ...withoutImages } = etsyListing();
     assert.throws(() => toListing(withoutImages), /no images/);
+  });
+
+  it('produces a valid listing for leading-separator titles and extreme or non-positive image dimensions', () => {
+    const leadingSep = toListing(etsyListing({ title: ' | Milky Way Bandanas' }));
+    assert.equal(leadingSep.title, 'Milky Way Bandanas');
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [leadingSep] })));
+
+    const panoramic = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/wide.jpg', full_width: 1200, full_height: 1 }]
+      })
+    );
+    assert.equal(panoramic.height, 1);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [panoramic] })));
+
+    const negativeDims = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/neg.jpg', full_width: -1000, full_height: 1000 }]
+      })
+    );
+    assert.equal(negativeDims.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [negativeDims] })));
   });
 });

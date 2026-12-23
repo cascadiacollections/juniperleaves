@@ -86,8 +86,12 @@ export const decodeEntities = (value: string): string =>
 // Etsy titles are long keyword strings ("PSL Bandana | Fall Dog Bandana, ...");
 // the card shows the part before the first separator.
 export const shortTitle = (title: string): string => {
-  const [first = title] = decodeEntities(title).split(/\s+[|–—-]\s+|,\s+/);
-  return first.trim();
+  const decoded = decodeEntities(title);
+  const first = decoded
+    .split(/\s+[|–—-]\s+|,\s+/)
+    .map((part) => part.trim())
+    .find((part) => part !== '');
+  return first ?? decoded.trim();
 };
 
 export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
@@ -109,8 +113,8 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
     image: image.url_570xN,
     width: IMAGE_WIDTH,
     height:
-      image.full_width && image.full_height
-        ? Math.round((IMAGE_WIDTH * image.full_height) / image.full_width)
+      image.full_width !== null && image.full_width > 0 && image.full_height !== null && image.full_height > 0
+        ? Math.max(1, Math.round((IMAGE_WIDTH * image.full_height) / image.full_width))
         : (previous?.height ?? IMAGE_WIDTH),
     // Titles and alt text are curated by hand; keep them for known listings.
     alt: previous?.alt ?? `${title} from Juniper Leaves`,
