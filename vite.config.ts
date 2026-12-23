@@ -50,16 +50,19 @@ const listingsPlugin = (): Plugin => ({
   transformIndexHtml(html, ctx) {
     const { updated, listings } = readListings();
     const csp = ctx.server ? '' : `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`;
+    const replacements: Record<string, () => string> = {
+      '<!-- csp -->': () => csp,
+      '<!-- listings:cards -->': () => renderCards(listings),
+      '<!-- listings:jsonld -->': () => renderJsonLd(listings),
+      '%LISTINGS_UPDATED%': () => formatUpdated(updated),
+      '%BUILD_YEAR%': () => new Date().getUTCFullYear().toString()
+    };
 
-    return (
-      html
-        .replace('<!-- csp -->', csp)
-        // Function replacements: a string replacement would expand $&, $' and
-        // the like if they appeared in a listing title or alt text.
-        .replace('<!-- listings:cards -->', () => renderCards(listings))
-        .replace('<!-- listings:jsonld -->', () => renderJsonLd(listings))
-        .replaceAll('%LISTINGS_UPDATED%', formatUpdated(updated))
-        .replaceAll('%BUILD_YEAR%', new Date().getUTCFullYear().toString())
+    // Single pass with function replacements so listing text cannot have $&,
+    // %BUILD_YEAR%, or other template placeholders expanded after insertion.
+    return html.replace(
+      /<!-- (?:csp|listings:cards|listings:jsonld) -->|%(?:LISTINGS_UPDATED|BUILD_YEAR)%/g,
+      (token) => replacements[token]?.() ?? token
     );
   },
   generateBundle() {
