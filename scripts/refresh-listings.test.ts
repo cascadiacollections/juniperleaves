@@ -116,6 +116,12 @@ describe('toListing', () => {
     assert.equal(result.height, 600);
   });
 
+  it('removes URL fragments along with tracking parameters', () => {
+    const listing = etsyListing();
+    const result = toListing({ ...listing, url: `${listing.url}#reviews` });
+    assert.equal(result.url, toListing(listing).url);
+  });
+
   it('formats prices from amount and divisor', () => {
     assert.equal(toListing(etsyListing({ price: { amount: 500, divisor: 100, currency_code: 'USD' } })).price, '5.00');
     assert.equal(
