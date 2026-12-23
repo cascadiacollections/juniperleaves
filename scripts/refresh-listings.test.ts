@@ -169,4 +169,79 @@ describe('toListing', () => {
     assert.equal(negativeDims.height, 570);
     assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [negativeDims] })));
   });
+
+  it('rejects non-positive, non-finite, or unrepresentable prices', () => {
+    for (const price of [
+      { amount: 1550, divisor: 0, currency_code: 'USD' },
+      { amount: 0, divisor: 0, currency_code: 'USD' },
+      { amount: 0, divisor: 100, currency_code: 'USD' },
+      { amount: -500, divisor: 100, currency_code: 'USD' },
+      { amount: 1550, divisor: -100, currency_code: 'USD' },
+      { amount: 1, divisor: 1000, currency_code: 'USD' },
+      { amount: 1e24, divisor: 100, currency_code: 'USD' },
+      { amount: Number.NaN, divisor: 100, currency_code: 'USD' }
+    ]) {
+      assert.throws(() => toListing(etsyListing({ price })), /price/, JSON.stringify(price));
+    }
+  });
+
+  it('normalizes image URLs and rejects non-https URLs or blank titles', () => {
+    const paddedImage = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: ' https://i.etsystatic.com/first.jpg ', full_width: 1000, full_height: 1000 }]
+      })
+    );
+    assert.equal(paddedImage.image, 'https://i.etsystatic.com/first.jpg');
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [paddedImage] })));
+
+    assert.throws(
+      () => toListing(etsyListing({ url: 'http://www.etsy.com/listing/1294356649/milky-way-bandanas' })),
+      /https/
+    );
+    assert.throws(
+      () =>
+        toListing(
+          etsyListing({
+            images: [{ rank: 1, url_570xN: 'http://i.etsystatic.com/first.jpg', full_width: 1000, full_height: 1000 }]
+          })
+        ),
+      /https/
+    );
+    assert.throws(() => toListing(etsyListing({ title: '   ' })), /title/);
+  });
+
+  it('handles non-finite or overflowing image dimensions', () => {
+    const hugeSquare = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/huge.jpg', full_width: 1e307, full_height: 1e307 }]
+      })
+    );
+    assert.equal(hugeSquare.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [hugeSquare] })));
+
+    const overflowingTall = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/tall.jpg', full_width: 1, full_height: 1e308 }]
+      })
+    );
+    assert.equal(overflowingTall.height, 570);
+    assert.doesNotThrow(() =>
+      parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [overflowingTall] }))
+    );
+
+    const infiniteWidth = toListing(
+      etsyListing({
+        images: [
+          {
+            rank: 1,
+            url_570xN: 'https://i.etsystatic.com/inf.jpg',
+            full_width: Number.POSITIVE_INFINITY,
+            full_height: 1000
+          }
+        ]
+      })
+    );
+    assert.equal(infiniteWidth.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [infiniteWidth] })));
+  });
 });

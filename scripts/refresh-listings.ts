@@ -94,6 +94,24 @@ export const shortTitle = (title: string): string => {
   return first ?? decoded.trim();
 };
 
+const computeHeight = (image: EtsyImage, fallback: number): number => {
+  const { full_width: width, full_height: height } = image;
+  if (
+    width === null ||
+    height === null ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return fallback;
+  }
+  const product = IMAGE_WIDTH * height;
+  const scaled = Number.isFinite(product) ? product / width : IMAGE_WIDTH * (height / width);
+  const rounded = Math.round(scaled);
+  return Number.isFinite(rounded) ? Math.max(1, rounded) : fallback;
+};
+
 export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
   const [image] = (etsyListing.images ?? []).toSorted((a, b) => a.rank - b.rank);
   if (!image) {
@@ -103,22 +121,46 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
   const url = new URL(etsyListing.url);
   url.search = '';
   url.hash = '';
+  if (url.protocol !== 'https:') {
+    throw new Error(`Listing ${etsyListing.listing_id} url must be https`);
+  }
+
+  const imageUrl = new URL(image.url_570xN);
+  if (imageUrl.protocol !== 'https:') {
+    throw new Error(`Listing ${etsyListing.listing_id} image must be https`);
+  }
+
   const { amount, divisor, currency_code } = etsyListing.price;
+  const numericPrice = amount / divisor;
+  if (
+    !Number.isFinite(amount) ||
+    !Number.isFinite(divisor) ||
+    divisor <= 0 ||
+    !Number.isFinite(numericPrice) ||
+    numericPrice <= 0
+  ) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid price`);
+  }
+  const price = numericPrice.toFixed(2);
+  if (!/^\d+\.\d{2}$/.test(price) || Number(price) === 0) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid price`);
+  }
+
   const title = previous?.title ?? shortTitle(etsyListing.title);
+  if (title.trim() === '') {
+    throw new Error(`Listing ${etsyListing.listing_id} has a blank title`);
+  }
 
   return {
     id: etsyListing.listing_id,
     title,
     url: url.toString(),
-    image: image.url_570xN,
+    image: imageUrl.toString(),
     width: IMAGE_WIDTH,
-    height:
-      image.full_width !== null && image.full_width > 0 && image.full_height !== null && image.full_height > 0
-        ? Math.max(1, Math.round((IMAGE_WIDTH * image.full_height) / image.full_width))
-        : (previous?.height ?? IMAGE_WIDTH),
+    height: computeHeight(image, previous?.height ?? IMAGE_WIDTH),
     // Titles and alt text are curated by hand; keep them for known listings.
     alt: previous?.alt ?? `${title} from Juniper Leaves`,
-    price: (amount / divisor).toFixed(2),
+    price,
     currency: currency_code
   };
 };
