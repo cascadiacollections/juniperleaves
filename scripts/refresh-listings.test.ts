@@ -131,6 +131,16 @@ describe('toListing', () => {
     assert.equal(toListing(etsyListing({ price: { amount: 500, divisor: 1, currency_code: 'JPY' } })).price, '500.00');
   });
 
+  it('strips query parameters and fragments so the build accepts the URL', () => {
+    const result = toListing(
+      etsyListing({
+        url: 'https://www.etsy.com/listing/1294356649/milky-way-bandanas?utm_source=openapi#reviews'
+      })
+    );
+    assert.equal(result.url, 'https://www.etsy.com/listing/1294356649/milky-way-bandanas');
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [result] })));
+  });
+
   it('refuses a listing without photos', () => {
     assert.throws(() => toListing(etsyListing({ images: [] })), /no images/);
     const { images: _, ...withoutImages } = etsyListing();
