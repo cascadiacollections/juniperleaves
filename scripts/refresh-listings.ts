@@ -98,6 +98,7 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
 
   const url = new URL(etsyListing.url);
   url.search = '';
+  url.hash = '';
   const { amount, divisor, currency_code } = etsyListing.price;
   const title = previous?.title ?? shortTitle(etsyListing.title);
 
