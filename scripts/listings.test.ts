@@ -95,7 +95,8 @@ describe('parseListingsFile', () => {
       '5.001',
       'Infinity',
       'NaN',
-      '1e3'
+      '1e3',
+      '9'.repeat(310)
     ]) {
       assert.throws(() => parseListingsFile(file([listing({ price })])), /price/, JSON.stringify(price));
     }
@@ -128,11 +129,26 @@ describe('parseListingsFile', () => {
       'not a url',
       // The card appends ?ref=…, which a query or fragment would break.
       'https://www.etsy.com/listing/1/x?ref=shop',
-      'https://www.etsy.com/listing/1/x#reviews'
+      'https://www.etsy.com/listing/1/x#reviews',
+      // Whitespace and control characters are stripped by URL.canParse, but
+      // leak into href/src and turn a trailing space into %20?ref=….
+      'https://www.etsy.com/listing/1/x ',
+      ' https://www.etsy.com/listing/1/x',
+      'https://www.etsy.com/listing/1/\tx',
+      'https://www.etsy.com/listing/1/x\n',
+      'https://www.etsy.com/listing/1/a b'
     ]) {
       assert.throws(() => parseListingsFile(file([listing({ url })])), /url/, url);
     }
-    for (const image of ['javascript:alert(1)', 'http://i.etsystatic.com/a.jpg', '', 'a.jpg']) {
+    for (const image of [
+      'javascript:alert(1)',
+      'http://i.etsystatic.com/a.jpg',
+      '',
+      'a.jpg',
+      'https://i.etsystatic.com/a.jpg ',
+      ' https://i.etsystatic.com/a.jpg',
+      'https://i.etsystatic.com/\ta.jpg'
+    ]) {
       assert.throws(() => parseListingsFile(file([listing({ image })])), /image/, image);
     }
   });

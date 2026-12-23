@@ -36,7 +36,18 @@ const isListing = (value: unknown): value is Listing =>
   typeof value.price === 'string' &&
   typeof value.currency === 'string';
 
-const isHttpsUrl = (value: string): boolean => URL.canParse(value) && new URL(value).protocol === 'https:';
+const hasWhitespaceOrControl = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return /\s/.test(value);
+};
+
+const isHttpsUrl = (value: string): boolean =>
+  !hasWhitespaceOrControl(value) && URL.canParse(value) && new URL(value).protocol === 'https:';
 
 const isPositiveInteger = (value: number): boolean => Number.isInteger(value) && value > 0;
 
@@ -69,9 +80,13 @@ const checkListing = (listing: Listing): void => {
   if (!/^\d+(\.\d{1,2})?$/.test(listing.price)) {
     throw new Error(`${where}: price must be a decimal string like "19.50"`);
   }
+  const numericPrice = Number(listing.price);
+  if (!Number.isFinite(numericPrice)) {
+    throw new Error(`${where}: price must be a finite number`);
+  }
   // Etsy has no free listings. A zero is a data error, and the Offer JSON-LD
   // would tell search engines the product is free.
-  if (Number(listing.price) === 0) {
+  if (numericPrice === 0) {
     throw new Error(`${where}: price must be greater than zero`);
   }
   if (!/^[A-Z]{3}$/.test(listing.currency)) {
