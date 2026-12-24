@@ -157,8 +157,8 @@ const main = async (): Promise<void> => {
   let replacements: EtsyListing[] = [];
 
   if (staleSlots > 0) {
-    const shops = await etsy<EtsyPage<{ shop_id: number }>>(`/shops?shop_name=${SHOP_NAME}`);
-    const shopId = shops.results[0]?.shop_id;
+    const shops = await etsy<EtsyPage<{ shop_id: number; shop_name?: string }>>(`/shops?shop_name=${SHOP_NAME}`);
+    const shopId = shops.results.find((shop) => shop.shop_name?.toLowerCase() === SHOP_NAME.toLowerCase())?.shop_id;
     if (!shopId) {
       throw new Error(`Shop ${SHOP_NAME} not found`);
     }
