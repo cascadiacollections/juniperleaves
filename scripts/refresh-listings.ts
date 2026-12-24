@@ -157,8 +157,8 @@ const main = async (): Promise<void> => {
   let replacements: EtsyListing[] = [];
 
   if (staleSlots > 0) {
-    const shops = await etsy<EtsyPage<{ shop_id: number }>>(`/shops?shop_name=${SHOP_NAME}`);
-    const shopId = shops.results[0]?.shop_id;
+    const shops = await etsy<EtsyPage<{ shop_id: number; shop_name?: string }>>(`/shops?shop_name=${SHOP_NAME}`);
+    const shopId = shops.results.find((shop) => shop.shop_name?.toLowerCase() === SHOP_NAME.toLowerCase())?.shop_id;
     if (!shopId) {
       throw new Error(`Shop ${SHOP_NAME} not found`);
     }
@@ -167,9 +167,18 @@ const main = async (): Promise<void> => {
     const active = await etsy<EtsyPage<EtsyListing>>(
       `/shops/${shopId}/listings/active?limit=25&sort_on=updated&sort_order=desc`
     );
-    const candidates = active.results.filter((listing) => !featured.has(listing.listing_id)).slice(0, staleSlots);
-    const withImages = await fetchWithImages(candidates.map((listing) => listing.listing_id));
-    replacements = candidates.flatMap((listing) => withImages.get(listing.listing_id) ?? []);
+    const candidateIds: number[] = [];
+    for (const listing of active.results) {
+      if (!featured.has(listing.listing_id)) {
+        featured.add(listing.listing_id);
+        candidateIds.push(listing.listing_id);
+      }
+    }
+    const withImages = await fetchWithImages(candidateIds);
+    replacements = candidateIds
+      .flatMap((id) => withImages.get(id) ?? [])
+      .filter((listing) => isActive(listing) && (listing.images?.length ?? 0) > 0)
+      .slice(0, staleSlots);
   }
 
   const listings = file.listings.map((previous) => {

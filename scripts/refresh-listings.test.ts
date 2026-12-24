@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { createRandom, FUZZ_RUNS, FUZZ_SEED } from './fuzz.ts';
-import { parseListingsFile, type Listing } from './listings.ts';
+import { parseListingsFile, type Listing, type ListingsFile } from './listings.ts';
 import { decodeEntities, shortTitle, toListing, type EtsyListing } from './refresh-listings.ts';
+
+const execFileAsync = promisify(execFile);
+const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const etsyListing = (overrides: Partial<EtsyListing> = {}): EtsyListing => ({
   listing_id: 1294356649,
@@ -145,5 +155,339 @@ describe('toListing', () => {
     assert.throws(() => toListing(etsyListing({ images: [] })), /no images/);
     const { images: _, ...withoutImages } = etsyListing();
     assert.throws(() => toListing(withoutImages), /no images/);
+  });
+});
+
+interface RefreshRunResult {
+  listings: ListingsFile;
+  requests: string[];
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
+
+const runRefresh = async (
+  initialListings: ListingsFile,
+  handler: (url: URL, req: IncomingMessage, res: ServerResponse) => void
+): Promise<RefreshRunResult> => {
+  const dir = mkdtempSync(join(tmpdir(), 'juniperleaves-refresh-'));
+  const requests: string[] = [];
+  const server = createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    requests.push(`${url.pathname}${url.search}`);
+    handler(url, req, res);
+  });
+
+  try {
+    mkdirSync(join(dir, 'src'));
+    mkdirSync(join(dir, 'scripts'));
+    copyFileSync(join(REPO_ROOT, 'scripts', 'listings.ts'), join(dir, 'scripts', 'listings.ts'));
+    copyFileSync(join(REPO_ROOT, 'scripts', 'refresh-listings.ts'), join(dir, 'scripts', 'refresh-listings.ts'));
+    const listingsPath = join(dir, 'src', 'listings.json');
+    writeFileSync(listingsPath, `${JSON.stringify(initialListings, null, 2)}\n`);
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const address = server.address();
+    assert.ok(address && typeof address === 'object', 'mock server must bind to a TCP port');
+
+    let stdout = '';
+    let stderr = '';
+    let exitCode = 0;
+    try {
+      const result = await execFileAsync(process.execPath, [join(dir, 'scripts', 'refresh-listings.ts')], {
+        env: {
+          ...process.env,
+          ETSY_API_KEY: 'test:secret',
+          ETSY_API_BASE: `http://127.0.0.1:${address.port}`
+        }
+      });
+      stdout = result.stdout;
+      stderr = result.stderr;
+    } catch (error) {
+      assert.ok(error instanceof Error && 'code' in error && typeof error.code === 'number', 'expected exit error');
+      exitCode = error.code;
+      stdout = 'stdout' in error && typeof error.stdout === 'string' ? error.stdout : '';
+      stderr = 'stderr' in error && typeof error.stderr === 'string' ? error.stderr : '';
+    }
+
+    const listings = parseListingsFile(readFileSync(listingsPath, 'utf8'));
+    return { listings, requests, stdout, stderr, exitCode };
+  } finally {
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const sendJson = (res: ServerResponse, body: unknown, status = 200): void => {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+const initialFile = (): ListingsFile => ({
+  updated: '2026-11-12',
+  listings: [toListing(etsyListing())]
+});
+
+describe('refresh-listings shop lookup', () => {
+  it('matches the exact shop name when Etsy search returns partial matches first', async () => {
+    const wrongListing = etsyListing({
+      listing_id: 999001,
+      title: 'Wrong Shop Item | Other Seller',
+      url: 'https://www.etsy.com/listing/999001/wrong-shop-item'
+    });
+    const expectedListing = etsyListing({
+      listing_id: 2000001,
+      title: 'Evergreen Bandana | Pacific Northwest Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000001/evergreen-bandana'
+    });
+
+    const result = await runRefresh(initialFile(), (url, _req, res) => {
+      if (url.pathname === '/listings/batch') {
+        const ids = (url.searchParams.get('listing_ids') ?? '').split(',').map(Number);
+        const results = ids.flatMap((id) => {
+          if (id === 1294356649) {
+            return [etsyListing({ state: 'sold_out' })];
+          }
+          if (id === 999001) {
+            return [wrongListing];
+          }
+          if (id === 2000001) {
+            return [expectedListing];
+          }
+          return [];
+        });
+        sendJson(res, { count: results.length, results });
+        return;
+      }
+      if (url.pathname === '/shops') {
+        sendJson(res, {
+          count: 2,
+          results: [
+            { shop_id: 999, shop_name: 'JuniperLeavesCo' },
+            { shop_id: 7622985, shop_name: 'juniperleaves' }
+          ]
+        });
+        return;
+      }
+      if (url.pathname === '/shops/999/listings/active') {
+        sendJson(res, { count: 1, results: [wrongListing] });
+        return;
+      }
+      if (url.pathname === '/shops/7622985/listings/active') {
+        sendJson(res, { count: 1, results: [expectedListing] });
+        return;
+      }
+      sendJson(res, { error: 'not found' }, 404);
+    });
+
+    assert.equal(result.exitCode, 0, result.stderr);
+    assert.ok(
+      !result.requests.some((request) => request.startsWith('/shops/999/')),
+      `must not query a partial-match shop: ${JSON.stringify(result.requests)}`
+    );
+    assert.equal(result.listings.listings[0]?.id, 2000001);
+  });
+
+  it('fails instead of using a partial-match shop when exact shop name is absent', async () => {
+    const wrongListing = etsyListing({
+      listing_id: 999001,
+      title: 'Wrong Shop Item | Other Seller',
+      url: 'https://www.etsy.com/listing/999001/wrong-shop-item'
+    });
+
+    const result = await runRefresh(initialFile(), (url, _req, res) => {
+      if (url.pathname === '/listings/batch') {
+        const ids = (url.searchParams.get('listing_ids') ?? '').split(',').map(Number);
+        const results = ids.flatMap((id) => {
+          if (id === 1294356649) {
+            return [etsyListing({ state: 'sold_out' })];
+          }
+          if (id === 999001) {
+            return [wrongListing];
+          }
+          return [];
+        });
+        sendJson(res, { count: results.length, results });
+        return;
+      }
+      if (url.pathname === '/shops') {
+        sendJson(res, {
+          count: 1,
+          results: [{ shop_id: 999, shop_name: 'JuniperLeavesCo' }]
+        });
+        return;
+      }
+      if (url.pathname === '/shops/999/listings/active') {
+        sendJson(res, { count: 1, results: [wrongListing] });
+        return;
+      }
+      sendJson(res, { error: 'not found' }, 404);
+    });
+
+    assert.notEqual(result.exitCode, 0, 'must fail when exact shop name is not found');
+    assert.match(result.stderr, /Shop JuniperLeaves not found/);
+    assert.equal(result.listings.listings[0]?.id, 1294356649);
+  });
+});
+
+describe('refresh-listings replacement selection', () => {
+  it('skips replacement candidates that have no images and picks the next active listing', async () => {
+    const noImageCandidate = etsyListing({
+      listing_id: 2000001,
+      title: 'Draft Photo Bandana | Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000001/draft-photo-bandana',
+      images: []
+    });
+    const validCandidate = etsyListing({
+      listing_id: 2000002,
+      title: 'Evergreen Bandana | Pacific Northwest Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000002/evergreen-bandana'
+    });
+
+    const result = await runRefresh(initialFile(), (url, _req, res) => {
+      if (url.pathname === '/listings/batch') {
+        const ids = (url.searchParams.get('listing_ids') ?? '').split(',').map(Number);
+        const results = ids.flatMap((id) => {
+          if (id === 1294356649) {
+            return [etsyListing({ state: 'sold_out' })];
+          }
+          if (id === 2000001) {
+            return [noImageCandidate];
+          }
+          if (id === 2000002) {
+            return [validCandidate];
+          }
+          return [];
+        });
+        sendJson(res, { count: results.length, results });
+        return;
+      }
+      if (url.pathname === '/shops') {
+        sendJson(res, { count: 1, results: [{ shop_id: 7622985, shop_name: 'JuniperLeaves' }] });
+        return;
+      }
+      if (url.pathname === '/shops/7622985/listings/active') {
+        sendJson(res, { count: 2, results: [noImageCandidate, validCandidate] });
+        return;
+      }
+      sendJson(res, { error: 'not found' }, 404);
+    });
+
+    assert.equal(result.exitCode, 0, result.stderr);
+    assert.equal(result.listings.listings[0]?.id, 2000002);
+  });
+
+  it('skips replacement candidates that are no longer active in the batch response', async () => {
+    const staleCandidate = etsyListing({
+      listing_id: 2000001,
+      state: 'sold_out',
+      title: 'Just Sold Bandana | Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000001/just-sold-bandana'
+    });
+    const activeCandidate = etsyListing({
+      listing_id: 2000002,
+      state: 'active',
+      title: 'Evergreen Bandana | Pacific Northwest Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000002/evergreen-bandana'
+    });
+
+    const result = await runRefresh(initialFile(), (url, _req, res) => {
+      if (url.pathname === '/listings/batch') {
+        const ids = (url.searchParams.get('listing_ids') ?? '').split(',').map(Number);
+        const results = ids.flatMap((id) => {
+          if (id === 1294356649) {
+            return [etsyListing({ state: 'sold_out' })];
+          }
+          if (id === 2000001) {
+            return [staleCandidate];
+          }
+          if (id === 2000002) {
+            return [activeCandidate];
+          }
+          return [];
+        });
+        sendJson(res, { count: results.length, results });
+        return;
+      }
+      if (url.pathname === '/shops') {
+        sendJson(res, { count: 1, results: [{ shop_id: 7622985, shop_name: 'JuniperLeaves' }] });
+        return;
+      }
+      if (url.pathname === '/shops/7622985/listings/active') {
+        sendJson(res, { count: 2, results: [{ ...staleCandidate, state: 'active' }, activeCandidate] });
+        return;
+      }
+      sendJson(res, { error: 'not found' }, 404);
+    });
+
+    assert.equal(result.exitCode, 0, result.stderr);
+    assert.equal(result.listings.listings[0]?.id, 2000002);
+  });
+
+  it('deduplicates replacement candidate IDs across multiple stale slots', async () => {
+    const twoStale: ListingsFile = {
+      updated: '2026-11-12',
+      listings: [
+        toListing(etsyListing({ listing_id: 1294356649 })),
+        toListing(
+          etsyListing({
+            listing_id: 1294354821,
+            title: 'Stardust Scrunchie',
+            url: 'https://www.etsy.com/listing/1294354821/stardust-scrunchie'
+          })
+        )
+      ]
+    };
+    const firstCandidate = etsyListing({
+      listing_id: 2000001,
+      title: 'Evergreen Bandana | Dog Scarf',
+      url: 'https://www.etsy.com/listing/2000001/evergreen-bandana'
+    });
+    const secondCandidate = etsyListing({
+      listing_id: 2000002,
+      title: 'Sunrise Key Fob | Wrist Lanyard',
+      url: 'https://www.etsy.com/listing/2000002/sunrise-key-fob'
+    });
+
+    const result = await runRefresh(twoStale, (url, _req, res) => {
+      if (url.pathname === '/listings/batch') {
+        const ids = (url.searchParams.get('listing_ids') ?? '').split(',').map(Number);
+        const results = ids.flatMap((id) => {
+          if (id === 1294356649 || id === 1294354821) {
+            return [etsyListing({ listing_id: id, state: 'sold_out' })];
+          }
+          if (id === 2000001) {
+            return [firstCandidate];
+          }
+          if (id === 2000002) {
+            return [secondCandidate];
+          }
+          return [];
+        });
+        sendJson(res, { count: results.length, results });
+        return;
+      }
+      if (url.pathname === '/shops') {
+        sendJson(res, { count: 1, results: [{ shop_id: 7622985, shop_name: 'JuniperLeaves' }] });
+        return;
+      }
+      if (url.pathname === '/shops/7622985/listings/active') {
+        sendJson(res, { count: 3, results: [firstCandidate, firstCandidate, secondCandidate] });
+        return;
+      }
+      sendJson(res, { error: 'not found' }, 404);
+    });
+
+    assert.equal(result.exitCode, 0, result.stderr);
+    assert.deepEqual(
+      result.listings.listings.map((item) => item.id),
+      [2000001, 2000002]
+    );
   });
 });
