@@ -140,11 +140,15 @@ describe('parseListingsFile', () => {
   it('rejects blank text and impossible dimensions', () => {
     assert.throws(() => parseListingsFile(file([listing({ title: '  ' })])), /title/);
     assert.throws(() => parseListingsFile(file([listing({ alt: '' })])), /alt/);
-    for (const width of [0, -570, 570.5]) {
+    for (const width of [0, -570, 570.5, 1e21]) {
       assert.throws(() => parseListingsFile(file([listing({ width })])), /size/, String(width));
     }
-    assert.throws(() => parseListingsFile(file([listing({ height: 0 })])), /size/);
-    assert.throws(() => parseListingsFile(file([listing({ id: 0 })])), /listings file shape|id/);
+    for (const height of [0, -570, 570.5, 1e21]) {
+      assert.throws(() => parseListingsFile(file([listing({ height })])), /size/, String(height));
+    }
+    for (const id of [0, -1, 1.5, 1e21]) {
+      assert.throws(() => parseListingsFile(file([listing({ id })])), /listings file shape|id/, String(id));
+    }
   });
 
   it('rejects an updated value that is not a date', () => {

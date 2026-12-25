@@ -156,6 +156,59 @@ describe('toListing', () => {
     const { images: _, ...withoutImages } = etsyListing();
     assert.throws(() => toListing(withoutImages), /no images/);
   });
+
+  it('rejects invalid listing ids, currency codes, and blank alt text', () => {
+    for (const listing_id of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 1e21]) {
+      assert.throws(() => toListing(etsyListing({ listing_id })), /id/, String(listing_id));
+    }
+
+    for (const currency_code of ['', 'usd', 'US', 'USDX', 'US D']) {
+      assert.throws(
+        () => toListing(etsyListing({ price: { amount: 1550, divisor: 100, currency_code } })),
+        /currency/,
+        JSON.stringify(currency_code)
+      );
+    }
+
+    for (const alt of ['', '   ']) {
+      assert.throws(() => toListing(etsyListing(), { ...toListing(etsyListing()), alt }), /alt/, JSON.stringify(alt));
+    }
+  });
+
+  it('guards non-positive, overflowing, and unsafe image heights', () => {
+    const panoramic = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/wide.jpg', full_width: 1200, full_height: 1 }]
+      })
+    );
+    assert.equal(panoramic.height, 1);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [panoramic] })));
+
+    const negativeDims = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/neg.jpg', full_width: -1000, full_height: 1000 }]
+      })
+    );
+    assert.equal(negativeDims.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [negativeDims] })));
+
+    const unsafeTall = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/unsafe.jpg', full_width: 1e-20, full_height: 1e5 }]
+      })
+    );
+    assert.equal(unsafeTall.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [unsafeTall] })));
+
+    const badFallback = toListing(
+      etsyListing({
+        images: [{ rank: 1, url_570xN: 'https://i.etsystatic.com/null.jpg', full_width: null, full_height: null }]
+      }),
+      { ...toListing(etsyListing()), height: 1e21 }
+    );
+    assert.equal(badFallback.height, 570);
+    assert.doesNotThrow(() => parseListingsFile(JSON.stringify({ updated: '2026-12-16', listings: [badFallback] })));
+  });
 });
 
 interface RefreshRunResult {

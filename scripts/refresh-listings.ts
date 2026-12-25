@@ -90,7 +90,32 @@ export const shortTitle = (title: string): string => {
   return first.trim();
 };
 
+const isPositiveSafeInteger = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
+
+const computeHeight = (image: EtsyImage, fallback: number): number => {
+  const safeFallback = isPositiveSafeInteger(fallback) ? fallback : IMAGE_WIDTH;
+  const { full_width: width, full_height: height } = image;
+  if (
+    width === null ||
+    height === null ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return safeFallback;
+  }
+  const product = IMAGE_WIDTH * height;
+  const scaled = Number.isFinite(product) ? product / width : IMAGE_WIDTH * (height / width);
+  const rounded = Math.round(scaled);
+  return Number.isSafeInteger(rounded) ? Math.max(1, rounded) : safeFallback;
+};
+
 export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing => {
+  if (!isPositiveSafeInteger(etsyListing.listing_id)) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid id`);
+  }
+
   const [image] = (etsyListing.images ?? []).toSorted((a, b) => a.rank - b.rank);
   if (!image) {
     throw new Error(`Listing ${etsyListing.listing_id} has no images`);
@@ -100,7 +125,14 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
   url.search = '';
   url.hash = '';
   const { amount, divisor, currency_code } = etsyListing.price;
+  if (!/^[A-Z]{3}$/.test(currency_code)) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid currency`);
+  }
   const title = previous?.title ?? shortTitle(etsyListing.title);
+  const alt = previous?.alt ?? `${title} from Juniper Leaves`;
+  if (alt.trim() === '') {
+    throw new Error(`Listing ${etsyListing.listing_id} has a blank alt`);
+  }
 
   return {
     id: etsyListing.listing_id,
@@ -108,12 +140,9 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
     url: url.toString(),
     image: image.url_570xN,
     width: IMAGE_WIDTH,
-    height:
-      image.full_width && image.full_height
-        ? Math.round((IMAGE_WIDTH * image.full_height) / image.full_width)
-        : (previous?.height ?? IMAGE_WIDTH),
+    height: computeHeight(image, previous?.height ?? IMAGE_WIDTH),
     // Titles and alt text are curated by hand; keep them for known listings.
-    alt: previous?.alt ?? `${title} from Juniper Leaves`,
+    alt,
     price: (amount / divisor).toFixed(2),
     currency: currency_code
   };
