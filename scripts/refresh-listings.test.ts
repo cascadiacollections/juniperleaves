@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createRandom, FUZZ_RUNS, FUZZ_SEED } from './fuzz.ts';
 import { parseListingsFile, type Listing, type ListingsFile } from './listings.ts';
-import { decodeEntities, shortTitle, toListing, type EtsyListing } from './refresh-listings.ts';
+import { decodeEntities, describeListing, shortTitle, toListing, type EtsyListing } from './refresh-listings.ts';
 
 const execFileAsync = promisify(execFile);
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -232,6 +232,12 @@ const sendJson = (res: ServerResponse, body: unknown, status = 200): void => {
 const initialFile = (): ListingsFile => ({
   updated: '2026-11-12',
   listings: [toListing(etsyListing())]
+});
+
+it('reports corrected image dimensions when the photo URL stays the same', () => {
+  const after = toListing(etsyListing());
+  const before = { ...after, height: 570 };
+  assert.equal(describeListing(before, after).length, 1);
 });
 
 describe('refresh-listings shop lookup', () => {
