@@ -38,7 +38,7 @@ const isListing = (value: unknown): value is Listing =>
 
 const isHttpsUrl = (value: string): boolean => URL.canParse(value) && new URL(value).protocol === 'https:';
 
-const isPositiveInteger = (value: number): boolean => Number.isInteger(value) && value > 0;
+const isPositiveInteger = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
 
 const isIsoDate = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
