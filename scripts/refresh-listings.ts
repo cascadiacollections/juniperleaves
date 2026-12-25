@@ -127,7 +127,7 @@ const fetchWithImages = async (ids: number[]): Promise<Map<number, EtsyListing>>
   return new Map(page.results.map((listing) => [listing.listing_id, listing]));
 };
 
-const describe = (before: Listing, after: Listing): string[] => {
+export const describeListing = (before: Listing, after: Listing): string[] => {
   if (before.id !== after.id) {
     return [`- Replaced **${before.title}** (no longer active) with **${after.title}** — ${after.url}`];
   }
@@ -137,6 +137,8 @@ const describe = (before: Listing, after: Listing): string[] => {
   }
   if (before.image !== after.image) {
     changes.push('new photo');
+  } else if (before.width !== after.width || before.height !== after.height) {
+    changes.push('updated image dimensions');
   }
   if (before.url !== after.url) {
     changes.push(`URL → ${after.url}`);
@@ -194,7 +196,7 @@ const main = async (): Promise<void> => {
     return toListing(replacement);
   });
 
-  const summary = file.listings.flatMap((before, index) => describe(before, listings[index] ?? before));
+  const summary = file.listings.flatMap((before, index) => describeListing(before, listings[index] ?? before));
 
   if (summary.length === 0) {
     console.log('Listings are up to date.');
