@@ -129,6 +129,9 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
     throw new Error(`Listing ${etsyListing.listing_id} has an invalid currency`);
   }
   const title = previous?.title ?? shortTitle(etsyListing.title);
+  if (title.trim() === '') {
+    throw new Error(`Listing ${etsyListing.listing_id} has a blank title`);
+  }
   const alt = previous?.alt ?? `${title} from Juniper Leaves`;
   if (alt.trim() === '') {
     throw new Error(`Listing ${etsyListing.listing_id} has a blank alt`);
