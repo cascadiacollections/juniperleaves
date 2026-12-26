@@ -157,6 +157,10 @@ describe('toListing', () => {
     assert.throws(() => toListing(withoutImages), /no images/);
   });
 
+  it('rejects a blank title after shortening', () => {
+    assert.throws(() => toListing(etsyListing({ title: '  | Galaxy Dog Bandana' })), /blank title/);
+  });
+
   it('rejects invalid listing ids, currency codes, and blank alt text', () => {
     for (const listing_id of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 1e21]) {
       assert.throws(() => toListing(etsyListing({ listing_id })), /id/, String(listing_id));
