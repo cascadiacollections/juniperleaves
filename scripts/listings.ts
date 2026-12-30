@@ -36,7 +36,7 @@ const isListing = (value: unknown): value is Listing =>
   typeof value.price === 'string' &&
   typeof value.currency === 'string';
 
-const isHttpsUrl = (value: string): boolean => URL.canParse(value) && new URL(value).protocol === 'https:';
+export const isHttpsUrl = (value: string): boolean => URL.canParse(value) && new URL(value).protocol === 'https:';
 
 const isPositiveInteger = (value: number): boolean => Number.isSafeInteger(value) && value > 0;
 
