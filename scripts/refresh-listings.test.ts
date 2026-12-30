@@ -137,6 +137,7 @@ describe('toListing', () => {
       [1550, 0],
       [0, 100],
       [-1, 100],
+      [-1550, -100],
       [1, 1000]
     ] as const) {
       assert.throws(() => toListing(etsyListing({ price: { amount, divisor, currency_code: 'USD' } })), /price/);

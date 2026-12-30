@@ -69,9 +69,13 @@ const checkListing = (listing: Listing): void => {
   if (!/^\d+(\.\d{1,2})?$/.test(listing.price)) {
     throw new Error(`${where}: price must be a decimal string like "19.50"`);
   }
+  const numericPrice = Number(listing.price);
+  if (!Number.isFinite(numericPrice)) {
+    throw new Error(`${where}: price must be finite`);
+  }
   // Etsy has no free listings. A zero is a data error, and the Offer JSON-LD
   // would tell search engines the product is free.
-  if (Number(listing.price) === 0) {
+  if (numericPrice === 0) {
     throw new Error(`${where}: price must be greater than zero`);
   }
   if (!/^[A-Z]{3}$/.test(listing.currency)) {

@@ -134,6 +134,9 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
   if (!/^[A-Z]{3}$/.test(currency_code)) {
     throw new Error(`Listing ${etsyListing.listing_id} has an invalid currency`);
   }
+  if (!Number.isFinite(amount) || !Number.isFinite(divisor) || amount <= 0 || divisor <= 0) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid price`);
+  }
   const price = (amount / divisor).toFixed(2);
   if (!/^\d+\.\d{2}$/.test(price) || price === '0.00') {
     throw new Error(`Listing ${etsyListing.listing_id} has an invalid price`);
