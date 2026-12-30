@@ -112,6 +112,11 @@ describe('parseListingsFile', () => {
     }
   });
 
+  it('rejects a non-finite price that would render as infinity', () => {
+    const huge = '9'.repeat(400);
+    assert.throws(() => parseListingsFile(file([listing({ price: huge })])), /price must be finite/);
+  });
+
   it('rejects currencies that are not ISO 4217 codes', () => {
     for (const currency of ['', 'usd', 'US', 'USDX', '$', 'US D']) {
       assert.throws(() => parseListingsFile(file([listing({ currency })])), /currency/, JSON.stringify(currency));
