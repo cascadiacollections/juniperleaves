@@ -132,6 +132,17 @@ describe('toListing', () => {
     assert.equal(result.url, toListing(listing).url);
   });
 
+  it('rejects prices that cannot be saved as positive decimals', () => {
+    for (const [amount, divisor] of [
+      [1550, 0],
+      [0, 100],
+      [-1, 100],
+      [1, 1000]
+    ] as const) {
+      assert.throws(() => toListing(etsyListing({ price: { amount, divisor, currency_code: 'USD' } })), /price/);
+    }
+  });
+
   it('formats prices from amount and divisor', () => {
     assert.equal(toListing(etsyListing({ price: { amount: 500, divisor: 100, currency_code: 'USD' } })).price, '5.00');
     assert.equal(

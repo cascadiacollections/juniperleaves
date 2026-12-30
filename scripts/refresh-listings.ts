@@ -128,6 +128,10 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
   if (!/^[A-Z]{3}$/.test(currency_code)) {
     throw new Error(`Listing ${etsyListing.listing_id} has an invalid currency`);
   }
+  const price = (amount / divisor).toFixed(2);
+  if (!/^\d+\.\d{2}$/.test(price) || price === '0.00') {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid price`);
+  }
   const title = previous?.title ?? shortTitle(etsyListing.title);
   if (title.trim() === '') {
     throw new Error(`Listing ${etsyListing.listing_id} has a blank title`);
@@ -146,7 +150,7 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
     height: computeHeight(image, previous?.height ?? IMAGE_WIDTH),
     // Titles and alt text are curated by hand; keep them for known listings.
     alt,
-    price: (amount / divisor).toFixed(2),
+    price,
     currency: currency_code
   };
 };
