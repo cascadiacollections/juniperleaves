@@ -10,7 +10,7 @@
 // Writes a Markdown summary of the changes to $CHANGES_FILE when set.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseListingsFile, type Listing, type ListingsFile } from './listings.ts';
+import { isHttpsUrl, parseListingsFile, type Listing, type ListingsFile } from './listings.ts';
 
 const SHOP_NAME = 'JuniperLeaves';
 const IMAGE_WIDTH = 570;
@@ -120,7 +120,13 @@ export const toListing = (etsyListing: EtsyListing, previous?: Listing): Listing
   if (!image) {
     throw new Error(`Listing ${etsyListing.listing_id} has no images`);
   }
+  if (!isHttpsUrl(image.url_570xN)) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid image url`);
+  }
 
+  if (!isHttpsUrl(etsyListing.url)) {
+    throw new Error(`Listing ${etsyListing.listing_id} has an invalid url`);
+  }
   const url = new URL(etsyListing.url);
   url.search = '';
   url.hash = '';

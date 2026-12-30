@@ -168,6 +168,37 @@ describe('toListing', () => {
     assert.throws(() => toListing(withoutImages), /no images/);
   });
 
+  it('rejects non-https or invalid listing and image URLs', () => {
+    for (const url of [
+      'http://www.etsy.com/listing/1294356649/milky-way-bandanas',
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'not a url',
+      ''
+    ]) {
+      assert.throws(() => toListing(etsyListing({ url })), /invalid url/, JSON.stringify(url));
+    }
+
+    for (const url_570xN of [
+      'http://i.etsystatic.com/first.jpg',
+      'javascript:alert(1)',
+      'data:image/svg+xml,<svg/>',
+      'not a url',
+      ''
+    ]) {
+      assert.throws(
+        () =>
+          toListing(
+            etsyListing({
+              images: [{ rank: 1, url_570xN, full_width: 1000, full_height: 1000 }]
+            })
+          ),
+        /invalid image url/,
+        JSON.stringify(url_570xN)
+      );
+    }
+  });
+
   it('rejects a blank title after shortening', () => {
     assert.throws(() => toListing(etsyListing({ title: '  | Galaxy Dog Bandana' })), /blank title/);
   });
